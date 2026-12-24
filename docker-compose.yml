@@ -1,0 +1,10 @@
+services:
+  monitor:
+    build: .
+    ports: ["127.0.0.1:4100:4100"]
+    env_file: [{ path: .env, required: false }]
+    environment: { HOST: 0.0.0.0, DATABASE_PATH: /data/monitor.db }
+    volumes: ["monitor-data:/data"]
+    restart: unless-stopped
+volumes:
+  monitor-data:
