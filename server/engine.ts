@@ -121,6 +121,12 @@ export class Engine {
     }
   }
 
+  /** Checks a few pages whose time has come, one after the other. For places without a clock of their own. */
+  async due(max: number): Promise<boolean> {
+    let changed = false;
+    for (const m of this.db.all<{ id: number }>("select id from monitors where paused=0 and nextCheckAt<=? order by nextCheckAt limit ?", Date.now(), max)) changed = (await this.check(m.id)) || changed;
+    return changed;
+  }
   start() {
     let reminded = "";
     const tick = () => {

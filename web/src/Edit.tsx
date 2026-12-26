@@ -50,7 +50,10 @@ function Form({ start, id }: { start: MonitorInput; id?: number }) {
 function Picker({ url, browser, close, done }: { url: string; browser: boolean; close(): void; done(s: string): void }) {
   const dlg = useRef<HTMLDialogElement>(null), frame = useRef<HTMLIFrameElement>(null), [hit, setHit] = useState<{ selector: string; text: string } | null>(null);
   useEffect(() => { const d = dlg.current!; d.showModal(); const f = (e: MessageEvent) => { if (e.source === frame.current?.contentWindow && e.data?.wcm === "picked" && typeof e.data.selector === "string") setHit({ selector: e.data.selector.slice(0, 500), text: String(e.data.text).slice(0, 200) }); }; addEventListener("message", f); return () => { removeEventListener("message", f); d.close(); }; }, []);
+  const from = `/api/pick?url=${encodeURIComponent(url)}${browser ? "&browser=1" : ""}`, filled = useRef(false);
+  // A sandboxed frame can't use the service worker, so the online version hands the page over itself.
+  const fill = async () => { if (filled.current) return; filled.current = true; const html = await fetch(from).then((r) => r.text(), () => "The page couldn't be loaded"); frame.current?.contentWindow?.postMessage({ wcm: "page", html }, "*"); };
   return <dialog ref={dlg} className="picker" aria-label="Choose a part" onCancel={(e) => { e.preventDefault(); close(); }}>
     <header><div><h2>Click the part you care about</h2><p>{hit ? hit.text || "This part has no text yet" : "Move over the page and click a list, table or price."}</p></div><div className="acts"><button type="button" disabled={!hit} onClick={() => frame.current?.contentWindow?.postMessage("wcm-wider", "*")}>Select wider</button><button type="button" className="primary" disabled={!hit} onClick={() => hit && done(hit.selector)}>Use this part</button><button type="button" onClick={close}>Cancel</button></div></header>
-    <iframe ref={frame} title="The page" sandbox="allow-scripts" src={`/api/pick?url=${encodeURIComponent(url)}${browser ? "&browser=1" : ""}`} /></dialog>;
+    <iframe ref={frame} title="The page" sandbox="allow-scripts" src={import.meta.env.MODE === "online" ? "/online/picker.html" : from} onLoad={import.meta.env.MODE === "online" ? fill : undefined} /></dialog>;
 }

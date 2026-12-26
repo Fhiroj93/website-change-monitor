@@ -9,6 +9,7 @@ export async function api<T = unknown>(path: string, method = "GET", body?: unkn
 export function useData<T>(path: string, everyMs = 0) {
   const [data, setData] = useState<T | null>(null), [error, setError] = useState(""), n = useRef(0);
   const load = useCallback(async () => { const id = ++n.current; try { const d = await api<T>(path); if (id === n.current) { setData(d); setError(""); } } catch (e) { if (id === n.current) setError((e as Error).message); } }, [path]);
+  useEffect(() => { addEventListener("changed", load); return () => removeEventListener("changed", load); }, [load]);
   useEffect(() => { load(); if (!everyMs) return; const t = setInterval(() => document.visibilityState === "visible" && load(), everyMs); return () => clearInterval(t); }, [load, everyMs]);
   return { data, setData, error, load };
 }

@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<p style="font:18px system-ui;padding:2rem">Loading the page…</p>
+<script>
+  // Runs in a sandbox without access to the app. The app sends the page to show, with the page's own scripts removed.
+  addEventListener("message", (e) => {
+    if (e.source !== parent || e.data?.wcm !== "page" || typeof e.data.html !== "string") return;
+    document.open(); document.write(e.data.html); document.close();
+  });
+</script>

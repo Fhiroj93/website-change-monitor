@@ -23,7 +23,7 @@ const monitor = z.object({
 const hook = z.url({ protocol: /^https?$/, error: "Enter the full address, starting with https://" }).max(1000);
 const channel = z.intersection(z.object({ name: z.string().trim().min(1, "Give it a name").max(60), enabled: z.boolean().default(true) }), z.discriminatedUnion("type", [z.object({ type: z.literal("email"), to: z.email("Enter a valid email address") }), z.object({ type: z.literal("telegram"), token: z.string().trim().regex(/^\d+:[\w-]{20,}$/, "That doesn't look like a bot token from BotFather"), chatId: z.string().trim().regex(/^(-?\d+|@\w+)$/, "A chat ID is a number or a @channel name") }), z.object({ type: z.enum(["discord", "slack", "webhook"]), url: hook }), z.object({ type: z.literal("ntfy"), url: hook.refine((u) => new URL(u).pathname.length > 1, "Include the topic, such as https://ntfy.sh/my-topic") })]));
 
-export interface AppOptions { password?: string; trustProxy?: boolean; secure?: boolean }
+export interface AppOptions { /** For the version that runs inside one browser. */ online?: boolean; password?: string; trustProxy?: boolean; secure?: boolean }
 const sha = (s: string) => createHash("sha256").update(s).digest();
 
 export function createApp(db: Db, engine: Engine, o: AppOptions = {}) {
@@ -47,7 +47,7 @@ export function createApp(db: Db, engine: Engine, o: AppOptions = {}) {
   app.get("/api/health", (c) => { db.get("select 1"); return c.json({ ok: true }); });
 
   let tries = 0, until = 0;
-  app.get("/api/session", (c) => c.json(allowed(c) ? { signedIn: true, needsPassword: !!o.password, mail: mailReady(), ai: aiReady(), feedKey: feedKey() } : { signedIn: false }));
+  app.get("/api/session", (c) => c.json(allowed(c) ? { signedIn: true, needsPassword: !!o.password, online: !!o.online, mail: mailReady(), ai: aiReady(), feedKey: feedKey() } : { signedIn: false }));
   app.post("/api/login", async (c) => {
     if (Date.now() < until) return c.json({ error: "Too many attempts. Wait a minute and try again" }, 429);
     const { password } = await body(c, z.object({ password: z.string().max(500) }));
