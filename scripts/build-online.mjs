@@ -6,7 +6,7 @@ import { build as vite } from "vite";
 await vite({ mode: "online" });
 const shim = (n) => `./online/shims/${n}.ts`;
 await build({
-  entryPoints: ["online/sw.ts"], outfile: "dist/web/sw.js", bundle: true, minify: true, format: "iife", platform: "browser", target: "es2022", logLevel: "info",
+  entryPoints: ["online/sw.ts", "online/inpage.ts"], outdir: "dist/web", bundle: true, minify: true, format: "iife", platform: "browser", target: "es2022", logLevel: "info",
   inject: [shim("globals")], define: { "import.meta.url": '""' },
   alias: { "node:crypto": shim("crypto"), "node:fs": shim("files"), "node:url": shim("files"), url: shim("files"), nodemailer: shim("files"), "node:path": "path-browserify" },
   plugins: [{ name: "fetcher", setup: (b) => b.onResolve({ filter: /^\.\/fetcher\.js$/ }, () => ({ path: resolve("online/fetcher.ts") })) }],
