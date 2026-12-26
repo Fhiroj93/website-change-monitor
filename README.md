@@ -2,6 +2,8 @@
 
 **Stop reloading that page. Get told when an exam notice, job post, price, result or policy really changes, and see the deadlines hidden in it.**
 
+**[Try it online](https://website-change-monitor.vercel.app)**. It checks your pages while it is open and saves everything in your browser. To be told day and night, run your own copy as described below.
+
 Runs on your own computer or server. No account, no page limit, no monthly fee.
 
 ![Changes, marked up like a proofread text](docs/changes.png)
@@ -34,6 +36,10 @@ Open http://localhost:4100. It checks pages while it is running, so an always-on
 **Docker:** set `PASSWORD` in `.env`, then `docker compose up -d`.
 
 **Development:** `npm run dev`, then http://localhost:5173.
+
+### The online version
+
+`npm run build:online` makes a version for hosts without a disk, such as Vercel. The same server code then runs in a service worker in the visitor's browser, with SQLite compiled to WebAssembly. One small function, `api/page.ts`, loads the watched pages, because browsers may not read other websites. `vercel.json` has the settings, so importing the repository is enough.
 
 ### Put it on a server
 
