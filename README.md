@@ -2,7 +2,7 @@
 
 **Stop reloading that page. Get told when an exam notice, job post, price, result or policy really changes, and see the deadlines hidden in it.**
 
-**[Try it online](https://website-change-monitor.vercel.app)**. It checks your pages while it is open and saves everything in your browser. To be told day and night, run your own copy as described below.
+**[Try it online](https://website-change-monitor-ten.vercel.app)**. It checks your pages while it is open and saves everything in your browser. To be told day and night, run your own copy as described below.
 
 Runs on your own computer or server. No account, no page limit, no monthly fee.
 
